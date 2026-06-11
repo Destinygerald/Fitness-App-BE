@@ -1,0 +1,29 @@
+extends _layout
+
+block content
+  .message-box
+  div
+    
+    .message-header
+    div
+      h1 Welcome to Gym Meet
+    
+    .message-body
+    div
+      p Hi #{name}
+
+      p We're excited to have you join the Gym Meet community. To complete your registration and verify your account, please use the OTP below: 
+
+      .otp-body
+        h2 #{otp}
+    
+      p This OTP is valid for 10 minutes. Please do not share it with anyone. 
+
+      p If you did not create a Gym Meet account, you can safely ignore this email.
+    
+      br 
+  
+      p Best regards, 
+      p 
+        strong The Gym Meet Team
+

@@ -1,0 +1,158 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ROLE {
+  MEMBER
+  INSTRUCTOR
+  GYM_OWNER
+  ADMIN
+}
+
+model User  {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+
+  email String @unique
+  hash String
+
+  firstName String?
+  lastName String?
+
+  verified Boolean @default(false)
+
+  role ROLE @default(MEMBER)
+
+  userinfo UserInfo?
+  rt RefreshToken?
+  otp OtpToken[]
+  gym Gym?
+  instructor Instructor?
+  sentRequest Connections[] @relation("ConnectionSender")
+  receivedRequest Connections[] @relation("ConnectionRecipient")
+  membership GymMembership[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model UserInfo {
+  id String @id @default(uuid())
+  
+  userId String @unique
+  user User @relation(fields: [userId], references: [id])
+  
+  bio String 
+  avatarUrl String
+
+  fitnessGoals String[]
+
+}
+
+model RefreshToken {
+  id Int @id @default(autoincrement())
+
+  userId String @unique
+  user User @relation(fields: [userId], references: [id])
+
+  refreshToken String
+}
+
+model OtpToken {
+  id Int @id @default(autoincrement())
+
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  otp String
+  createdAt DateTime @default(now())
+}
+
+model Gym {
+  id String @id @default(uuid())
+  name String @unique
+
+  description String
+  address String
+
+  city String
+
+  country String
+
+  latitude Float
+  longitude Float
+
+  ownerId String @unique
+  owner User @relation(fields: [ownerId], references: [id])
+
+  media String[]
+
+  verified Boolean @default(false)
+  rating Float @default(3.0)
+
+  membership GymMembership[]
+
+  instructors Instructor[]
+  @@map("gyms")
+}
+
+model GymMembership {
+  id String @id @default(uuid())
+
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  gymId String
+  gym Gym @relation(fields: [gymId], references: [id])
+
+  registered Boolean @default(true)
+
+}
+
+model Instructor {
+  id String @id @default(uuid())
+  
+  userId String @unique
+  user User @relation(fields: [userId], references: [id])
+
+  gymId String
+  gym Gym @relation(fields: [gymId], references: [id])
+
+  experienceYears Int
+
+  hourlyRate Float
+
+  specialties String[]
+
+}
+
+enum CONNECTION_STATUS {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model Connections {
+  id String @id @default(uuid())
+
+  requesterId String
+  requester User @relation("ConnectionSender", fields: [requesterId], references: [id])
+
+  addresseeId String
+  addressee User @relation("ConnectionRecipient", fields: [addresseeId], references: [id])
+
+  status CONNECTION_STATUS @default(PENDING)
+}
